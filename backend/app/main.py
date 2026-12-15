@@ -1,5 +1,16 @@
+from contextlib import asynccontextmanager
+
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
+
+from app.database import engine, init_db
+
+
+@asynccontextmanager
+async def lifespan(app: FastAPI):
+    init_db(engine)
+    yield
+
 
 app = FastAPI(
     title="SpotSense API",
@@ -9,6 +20,7 @@ app = FastAPI(
         "and can be randomly changed via the simulation endpoint."
     ),
     version="0.1.0",
+    lifespan=lifespan,
     openapi_tags=[
         {"name": "spots", "description": "Parking spots and sensor simulation."},
     ],
