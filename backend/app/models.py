@@ -1,14 +1,16 @@
-from enum import Enum
+from enum import StrEnum
 from typing import Annotated
 
 from pydantic import StringConstraints
 from sqlmodel import Field, SQLModel
 
 
-class SpotStatus(str, Enum):
+class SpotStatus(StrEnum):
     free = "free"
     occupied = "occupied"
 
+
+LABEL_MAX_LENGTH = 10
 
 # Validation rules for a label coming from the client, e.g. "A-12".
 Label = Annotated[
@@ -16,7 +18,7 @@ Label = Annotated[
     StringConstraints(
         strip_whitespace=True,
         min_length=1,
-        max_length=10,
+        max_length=LABEL_MAX_LENGTH,
         pattern=r"^[A-Za-z0-9-]+$",
     ),
 ]
@@ -26,7 +28,7 @@ class Spot(SQLModel, table=True):
     """Database table."""
 
     id: int | None = Field(default=None, primary_key=True)
-    label: str = Field(max_length=10, unique=True, index=True)
+    label: str = Field(max_length=LABEL_MAX_LENGTH, unique=True, index=True)
     status: SpotStatus = SpotStatus.free
 
 

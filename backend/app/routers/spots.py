@@ -57,7 +57,6 @@ def simulate_sensors(session: SessionDep):
         to_flip = [random.choice(spots)]
     for spot in to_flip:
         spot.status = SpotStatus.occupied if spot.status == SpotStatus.free else SpotStatus.free
-        session.add(spot)
     session.commit()
     return list_spots(session)
 
@@ -70,7 +69,6 @@ def update_spot(spot_id: int, spot_in: SpotUpdate, session: SessionDep):
     if "label" in changes:
         ensure_label_is_free(session, changes["label"], exclude_id=spot.id)
     spot.sqlmodel_update(changes)
-    session.add(spot)
     session.commit()
     session.refresh(spot)
     return spot
