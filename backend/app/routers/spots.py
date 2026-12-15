@@ -1,12 +1,15 @@
+import random
 from typing import Annotated
 
 from fastapi import APIRouter, Depends, HTTPException, status
 from sqlmodel import Session, select
 
 from app.database import get_session
-from app.models import Spot, SpotCreate, SpotRead, SpotUpdate
+from app.models import Spot, SpotCreate, SpotRead, SpotStatus, SpotUpdate
 
 router = APIRouter(prefix="/spots", tags=["spots"])
+
+FLIP_CHANCE = 0.3
 
 SessionDep = Annotated[Session, Depends(get_session)]
 
@@ -42,6 +45,21 @@ def create_spot(spot_in: SpotCreate, session: SessionDep):
     session.commit()
     session.refresh(spot)
     return spot
+
+
+@router.post("/simulate", response_model=list[SpotRead], summary="Simulate sensor readings")
+def simulate_sensors(session: SessionDep):
+    """Randomly flip the status of some spots (each has a 30% chance) and return all spots."""
+    spots = session.exec(select(Spot)).all()
+    to_flip = [spot for spot in spots if random.random() < FLIP_CHANCE]
+    # Always change at least one spot so the button never looks broken.
+    if not to_flip and spots:
+        to_flip = [random.choice(spots)]
+    for spot in to_flip:
+        spot.status = SpotStatus.occupied if spot.status == SpotStatus.free else SpotStatus.free
+        session.add(spot)
+    session.commit()
+    return list_spots(session)
 
 
 @router.patch("/{spot_id}", response_model=SpotRead, summary="Update label and/or status")
