@@ -1,15 +1,94 @@
 <script setup lang="ts">
-import { onMounted, ref } from 'vue'
-import { getSpots, type Spot } from '../api/spots'
+import { computed, onMounted, ref } from 'vue'
+import { getSpots, simulateSensors, type Spot } from '../api/spots'
 import SpotGrid from '../components/SpotGrid.vue'
 
 const spots = ref<Spot[]>([])
+const loading = ref(true)
+const simulating = ref(false)
+const error = ref('')
 
-onMounted(async () => {
-  spots.value = await getSpots()
-})
+const freeCount = computed(() => spots.value.filter((spot) => spot.status === 'free').length)
+
+async function loadSpots() {
+  loading.value = true
+  error.value = ''
+  try {
+    spots.value = await getSpots()
+  } catch (e) {
+    error.value = (e as Error).message
+  } finally {
+    loading.value = false
+  }
+}
+
+async function simulate() {
+  simulating.value = true
+  error.value = ''
+  try {
+    spots.value = await simulateSensors()
+  } catch (e) {
+    error.value = (e as Error).message
+  } finally {
+    simulating.value = false
+  }
+}
+
+onMounted(loadSpots)
 </script>
 
 <template>
-  <SpotGrid :spots="spots" />
+  <p v-if="loading" class="status-message">Loading parking spots…</p>
+
+  <div v-else-if="error && !spots.length" class="status-message" role="alert">
+    <p class="error">{{ error }}</p>
+    <button class="btn btn-secondary" @click="loadSpots">Try again</button>
+  </div>
+
+  <template v-else>
+    <section class="toolbar">
+      <p class="summary" aria-live="polite">
+        <strong>{{ freeCount }}</strong> of {{ spots.length }} {{ spots.length === 1 ? 'spot' : 'spots' }} free
+      </p>
+      <button class="btn" :disabled="simulating" @click="simulate">
+        {{ simulating ? 'Simulating…' : 'Simulate sensors' }}
+      </button>
+    </section>
+    <p v-if="error" class="error" role="alert">{{ error }}</p>
+    <SpotGrid :spots="spots" />
+  </template>
 </template>
+
+<style scoped>
+.toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2);
+  margin-bottom: var(--space-3);
+}
+
+.summary {
+  font-size: 1.25rem;
+  color: var(--color-text-muted);
+}
+
+.summary strong {
+  color: var(--color-accent);
+  font-size: 1.75rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.error[role='alert'] {
+  margin-bottom: var(--space-2);
+}
+
+.status-message {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--space-2);
+  color: var(--color-text-muted);
+}
+</style>
