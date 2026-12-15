@@ -92,7 +92,7 @@ input {
 
 .btn:disabled {
   opacity: 0.6;
-  cursor: progress;
+  cursor: not-allowed;
 }
 
 .btn-secondary {

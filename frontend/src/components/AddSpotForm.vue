@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { ref } from 'vue'
-import { createSpot, type Spot } from '../api/spots'
+import { createSpot, LABEL_HINT, LABEL_PATTERN, type Spot } from '../api/spots'
 
 const emit = defineEmits<{ created: [spot: Spot] }>()
 
@@ -8,13 +8,10 @@ const label = ref('')
 const saving = ref(false)
 const error = ref('')
 
-// Same rules as the backend (backend/app/models.py), checked here for a friendlier message.
-const LABEL_PATTERN = /^[A-Za-z0-9-]{1,10}$/
-
 async function submit() {
   const value = label.value.trim()
   if (!LABEL_PATTERN.test(value)) {
-    error.value = 'Use 1–10 letters, numbers or dashes, e.g. A-12.'
+    error.value = LABEL_HINT
     return
   }
 

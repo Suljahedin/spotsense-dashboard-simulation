@@ -14,6 +14,10 @@ export interface SpotCreate {
 
 export type SpotUpdate = Partial<SpotCreate>
 
+// Same label rules as the backend (backend/app/models.py), checked in forms for a friendlier message.
+export const LABEL_PATTERN = /^[A-Za-z0-9-]{1,10}$/
+export const LABEL_HINT = 'Use 1–10 letters, numbers or dashes, e.g. A-12.'
+
 const API_URL: string = import.meta.env.VITE_API_URL ?? 'http://localhost:8000'
 
 export class ApiError extends Error {
