@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { computed, onMounted, ref } from 'vue'
 import { getSpots, simulateSensors, type Spot } from '../api/spots'
+import AddSpotForm from '../components/AddSpotForm.vue'
 import SpotGrid from '../components/SpotGrid.vue'
 
 const spots = ref<Spot[]>([])
@@ -34,6 +35,10 @@ async function simulate() {
   }
 }
 
+function addSpot(spot: Spot) {
+  spots.value = [...spots.value, spot].sort((a, b) => a.label.localeCompare(b.label))
+}
+
 onMounted(loadSpots)
 </script>
 
@@ -56,6 +61,7 @@ onMounted(loadSpots)
     </section>
     <p v-if="error" class="error" role="alert">{{ error }}</p>
     <SpotGrid :spots="spots" />
+    <AddSpotForm @created="addSpot" />
   </template>
 </template>
 
