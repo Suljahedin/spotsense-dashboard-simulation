@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { ref } from 'vue'
-import { createSpot, LABEL_HINT, LABEL_PATTERN, type Spot } from '../api/spots'
+import { createSpot, validateLabel, type Spot } from '../api/spots'
 
 const emit = defineEmits<{ created: [spot: Spot] }>()
 
@@ -10,10 +10,8 @@ const error = ref('')
 
 async function submit() {
   const value = label.value.trim()
-  if (!LABEL_PATTERN.test(value)) {
-    error.value = LABEL_HINT
-    return
-  }
+  error.value = validateLabel(value)
+  if (error.value) return
 
   saving.value = true
   error.value = ''
@@ -58,10 +56,6 @@ async function submit() {
   margin-top: var(--space-4);
 }
 
-label {
-  font-weight: 600;
-}
-
 .row {
   display: flex;
   gap: var(--space-1);
@@ -70,24 +64,7 @@ label {
 input {
   flex: 1;
   min-width: 0;
-  padding: 0.6rem 0.8rem;
-  border: 1px solid var(--color-muted);
-  border-radius: 8px;
   background: var(--color-surface);
-  transition: border-color var(--transition);
-}
-
-input::placeholder {
-  color: var(--color-text-muted);
-}
-
-input:hover,
-input:focus {
-  border-color: var(--color-accent);
-}
-
-input[aria-invalid='true'] {
-  border-color: var(--color-danger);
 }
 
 .error {

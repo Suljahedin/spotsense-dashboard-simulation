@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { onMounted, ref } from 'vue'
 import { useRouter } from 'vue-router'
-import { ApiError, deleteSpot, getSpot, LABEL_HINT, LABEL_PATTERN, updateSpot, type Spot } from '../api/spots'
+import { ApiError, deleteSpot, getSpot, updateSpot, validateLabel, type Spot } from '../api/spots'
 import StatusBadge from '../components/StatusBadge.vue'
 
 const props = defineProps<{ id: number }>()
@@ -52,10 +52,8 @@ function toggleStatus() {
 
 function saveLabel() {
   const label = newLabel.value.trim()
-  if (!LABEL_PATTERN.test(label)) {
-    actionError.value = LABEL_HINT
-    return
-  }
+  actionError.value = validateLabel(label)
+  if (actionError.value) return
   return run(async () => {
     spot.value = await updateSpot(props.id, { label })
     newLabel.value = spot.value.label
@@ -131,10 +129,6 @@ onMounted(loadSpot)
   text-underline-offset: 3px;
 }
 
-.muted {
-  color: var(--color-text-muted);
-}
-
 .panel {
   display: flex;
   flex-direction: column;
@@ -174,10 +168,6 @@ h1 {
   width: 100%;
 }
 
-label {
-  font-weight: 600;
-}
-
 .row {
   display: flex;
   flex-wrap: wrap;
@@ -187,16 +177,7 @@ label {
 input {
   flex: 1;
   min-width: 8rem;
-  padding: 0.6rem 0.8rem;
-  border: 1px solid var(--color-muted);
-  border-radius: 8px;
   background: var(--color-bg);
-  transition: border-color var(--transition);
-}
-
-input:hover,
-input:focus {
-  border-color: var(--color-accent);
 }
 
 .danger-zone {
@@ -209,16 +190,5 @@ input:focus {
   display: flex;
   flex-direction: column;
   gap: var(--space-1);
-}
-
-.btn-danger {
-  background: transparent;
-  border-color: var(--color-danger);
-  color: var(--color-danger);
-}
-
-.btn-danger:hover:not(:disabled) {
-  background: var(--color-danger);
-  color: var(--color-bg);
 }
 </style>

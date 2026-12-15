@@ -36,14 +36,14 @@ async function simulate() {
 }
 
 function addSpot(spot: Spot) {
-  spots.value = [...spots.value, spot].sort((a, b) => a.label.localeCompare(b.label))
+  spots.value = [...spots.value, spot].sort((a, b) => (a.label < b.label ? -1 : 1))
 }
 
 onMounted(loadSpots)
 </script>
 
 <template>
-  <p v-if="loading" class="status-message">Loading parking spots…</p>
+  <p v-if="loading" class="muted">Loading parking spots…</p>
 
   <div v-else-if="error && !spots.length" class="status-message" role="alert">
     <p class="error">{{ error }}</p>
@@ -95,6 +95,5 @@ onMounted(loadSpots)
   flex-direction: column;
   align-items: flex-start;
   gap: var(--space-2);
-  color: var(--color-text-muted);
 }
 </style>
