@@ -20,7 +20,7 @@ export function validateLabel(label: string): string {
   return /^[A-Za-z0-9-]{1,10}$/.test(label) ? '' : 'Use 1–10 letters, numbers or dashes, e.g. A-12.'
 }
 
-const API_URL: string = import.meta.env.VITE_API_URL ?? 'http://localhost:8000'
+const API_URL: string = (import.meta.env.VITE_API_URL || 'http://localhost:8000').replace(/\/$/, '')
 
 export class ApiError extends Error {
   status: number // 0 means the request never reached the server

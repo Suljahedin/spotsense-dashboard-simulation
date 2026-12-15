@@ -7,17 +7,18 @@ import SpotGrid from '../components/SpotGrid.vue'
 const spots = ref<Spot[]>([])
 const loading = ref(true)
 const simulating = ref(false)
-const error = ref('')
+const loadError = ref('')
+const error = ref('') // simulation errors
 
 const freeCount = computed(() => spots.value.filter((spot) => spot.status === 'free').length)
 
 async function loadSpots() {
   loading.value = true
-  error.value = ''
+  loadError.value = ''
   try {
     spots.value = await getSpots()
   } catch (e) {
-    error.value = (e as Error).message
+    loadError.value = (e as Error).message
   } finally {
     loading.value = false
   }
@@ -45,8 +46,8 @@ onMounted(loadSpots)
 <template>
   <p v-if="loading" class="muted">Loading parking spots…</p>
 
-  <div v-else-if="error && !spots.length" class="status-message" role="alert">
-    <p class="error">{{ error }}</p>
+  <div v-else-if="loadError" class="status-message" role="alert">
+    <p class="error">{{ loadError }}</p>
     <button class="btn btn-secondary" @click="loadSpots">Try again</button>
   </div>
 

@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { onMounted, ref } from 'vue'
+import { ref, watch } from 'vue'
 import { useRouter } from 'vue-router'
 import { ApiError, deleteSpot, getSpot, updateSpot, validateLabel, type Spot } from '../api/spots'
 import StatusBadge from '../components/StatusBadge.vue'
@@ -19,6 +19,8 @@ const confirmingDelete = ref(false)
 async function loadSpot() {
   loading.value = true
   loadError.value = ''
+  actionError.value = ''
+  confirmingDelete.value = false
   try {
     spot.value = await getSpot(props.id)
     newLabel.value = spot.value.label
@@ -67,7 +69,8 @@ function confirmDelete() {
   })
 }
 
-onMounted(loadSpot)
+// Vue Router reuses this component when only :id changes, so watch the prop instead of onMounted.
+watch(() => props.id, loadSpot, { immediate: true })
 </script>
 
 <template>
