@@ -1,0 +1,66 @@
+:root {
+  /* Palette */
+  --color-bg: #0b132b;
+  --color-surface: #1c2541;
+  --color-muted: #3a506b; /* borders, occupied state */
+  --color-accent: #5bc0be; /* buttons, free state */
+  --color-text: #e6edf5;
+  /* #3a506b is too dark for readable text on the background, so muted text gets a lighter tint. */
+  --color-text-muted: #9fb0c6;
+  --color-danger: #ef6f6c;
+
+  --radius: 12px;
+  --space-1: 0.5rem;
+  --space-2: 1rem;
+  --space-3: 1.5rem;
+  --space-4: 2.5rem;
+  --transition: 150ms ease;
+
+  color-scheme: dark;
+  font-family: Inter, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  line-height: 1.5;
+  color: var(--color-text);
+  background: var(--color-bg);
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  min-height: 100vh;
+}
+
+h1,
+h2,
+h3,
+p {
+  margin: 0;
+}
+
+a {
+  color: var(--color-accent);
+}
+
+button,
+input {
+  font: inherit;
+  color: inherit;
+}
+
+:focus-visible {
+  outline: 2px solid var(--color-accent);
+  outline-offset: 2px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    transition-duration: 0s !important;
+    animation-duration: 0s !important;
+  }
+}
