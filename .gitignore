@@ -4,14 +4,27 @@ __pycache__/
 .venv/
 .pytest_cache/
 
-# SQLite database
+# SQLite database (created and seeded on first start)
 *.db
 
 # Node / Vite
 node_modules/
 dist/
+dist-ssr/
+*.local
+
+# Environment files and logs
+.env
+*.log
 
 # Editors / OS
 .vscode/
 .idea/
+*.swp
 .DS_Store
+
+# Claude Code and its skills (local settings, hooks)
+.claude/
+
+# Private study guide (not part of the published project)
+VODIC.md
