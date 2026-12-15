@@ -43,11 +43,15 @@ API docs:
 
 ![API docs](docs/screenshots/api-docs.png)
 
-## Running locally (Linux)
+## Running locally
 
-Requirements: Python 3.11+ and Node.js 20.19+ or 22.12+ (developed with Python 3.15 and Node 24).
+Requirements: Python 3.11+ and Node.js 20.19+ or 22.12+ (developed with Python 3.15 and Node 24). Works on Linux, macOS and Windows.
+
+Start the backend and the frontend in two separate terminals.
 
 ### Backend
+
+**Linux / macOS**
 
 ```bash
 cd backend
@@ -57,12 +61,26 @@ pip install -r requirements.txt
 uvicorn app.main:app --reload
 ```
 
+**Windows (PowerShell)**
+
+```powershell
+cd backend
+py -m venv .venv
+.venv\Scripts\Activate.ps1
+pip install -r requirements.txt
+uvicorn app.main:app --reload
+```
+
+> If PowerShell blocks `Activate.ps1` ("running scripts is disabled"), run
+> `Set-ExecutionPolicy -Scope CurrentUser RemoteSigned` once, or use Command Prompt
+> and activate with `.venv\Scripts\activate.bat` instead.
+
 The API runs on http://localhost:8000 and the docs on http://localhost:8000/docs.
 On first start it creates `backend/spotsense.db` and adds 8 example spots.
 
 ### Frontend
 
-In a second terminal:
+Same commands on every operating system:
 
 ```bash
 cd frontend
@@ -74,23 +92,26 @@ Open http://localhost:5173.
 
 The frontend calls `http://localhost:8000` by default. To use another API address, set `VITE_API_URL`:
 
-```bash
-VITE_API_URL=http://localhost:9000 npm run dev
-```
+| Shell | Command |
+|---|---|
+| Linux / macOS | `VITE_API_URL=http://localhost:9000 npm run dev` |
+| Windows PowerShell | `$env:VITE_API_URL="http://localhost:9000"; npm run dev` |
+| Windows Command Prompt | `set "VITE_API_URL=http://localhost:9000" && npm run dev` |
 
 The backend's CORS settings allow the Vite dev server (`localhost:5173`). Add other origins in `backend/app/main.py` if you serve the frontend from somewhere else.
 
 ## Tests
 
+Activate the backend's virtual environment first (see above), then:
+
 ```bash
 cd backend
-source .venv/bin/activate
 pytest
 ```
 
 Each test gets its own temporary SQLite database, so the real `spotsense.db` is never touched.
 
-Type-check and build the frontend:
+Type-check and build the frontend (any OS):
 
 ```bash
 cd frontend
