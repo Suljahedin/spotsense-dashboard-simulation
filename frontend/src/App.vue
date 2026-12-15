@@ -36,9 +36,7 @@
   padding: 0.1rem 0.6rem;
   border: 1px solid var(--color-muted);
   border-radius: 999px;
-  font-size: 0.75rem;
+  font-size: 0.8rem;
   color: var(--color-text-muted);
-  text-transform: uppercase;
-  letter-spacing: 0.05em;
 }
 </style>
