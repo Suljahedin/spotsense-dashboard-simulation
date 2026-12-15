@@ -2,6 +2,7 @@ import random
 from typing import Annotated
 
 from fastapi import APIRouter, Depends, HTTPException, status
+from sqlalchemy.exc import IntegrityError
 from sqlmodel import Session, select
 
 from app.database import get_session
@@ -21,9 +22,13 @@ def get_spot_or_404(session: Session, spot_id: int) -> Spot:
     return spot
 
 
-def ensure_label_is_free(session: Session, label: str, exclude_id: int | None = None) -> None:
-    existing = session.exec(select(Spot).where(Spot.label == label)).first()
-    if existing is not None and existing.id != exclude_id:
+def commit_or_409(session: Session, label: str) -> None:
+    # The unique index on label is the single source of truth: checking first and
+    # writing later would let two requests with the same label both pass the check.
+    try:
+        session.commit()
+    except IntegrityError:
+        session.rollback()
         raise HTTPException(status.HTTP_409_CONFLICT, f"Label '{label}' already exists")
 
 
@@ -39,10 +44,9 @@ def get_spot(spot_id: int, session: SessionDep):
 
 @router.post("", response_model=SpotRead, status_code=status.HTTP_201_CREATED, summary="Create a spot")
 def create_spot(spot_in: SpotCreate, session: SessionDep):
-    ensure_label_is_free(session, spot_in.label)
     spot = Spot.model_validate(spot_in)
     session.add(spot)
-    session.commit()
+    commit_or_409(session, spot.label)
     session.refresh(spot)
     return spot
 
@@ -66,10 +70,8 @@ def update_spot(spot_id: int, spot_in: SpotUpdate, session: SessionDep):
     spot = get_spot_or_404(session, spot_id)
     # exclude_none: fields that are missing or null are left unchanged.
     changes = spot_in.model_dump(exclude_none=True)
-    if "label" in changes:
-        ensure_label_is_free(session, changes["label"], exclude_id=spot.id)
     spot.sqlmodel_update(changes)
-    session.commit()
+    commit_or_409(session, spot.label)
     session.refresh(spot)
     return spot
 
