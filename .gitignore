@@ -23,8 +23,9 @@ dist-ssr/
 *.swp
 .DS_Store
 
-# Claude Code and its skills (local settings, hooks)
+# Claude Code and its skills (local settings, hooks, project notes)
 .claude/
+CLAUDE.md
 
 # Private study guide (not part of the published project)
 VODIC.md
